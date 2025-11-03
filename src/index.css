@@ -144,3 +144,45 @@ body {
   .gallery-item { width: 110px; height: 110px; }
   .music-btn, .gift-btn { font-size: 0.9rem; min-width: 120px; padding: 0.55rem 0.9rem; }
 }
+/* 💖 Gizli Kalp Butonu */
+.heart-secret-btn {
+  position: fixed;
+  bottom: 30px;
+  right: 28px;
+  font-size: 1.6rem;
+  background: rgba(255,105,180,0.25);
+  border: none;
+  border-radius: 50%;
+  width: 52px;
+  height: 52px;
+  cursor: pointer;
+  color: white;
+  transition: all 0.3s ease;
+  z-index: 30;
+}
+.heart-secret-btn:hover {
+  background: rgba(255,105,180,0.45);
+  transform: scale(1.1);
+}
+
+/* 💬 Aşk Sözleri Karuseli */
+.love-carousel {
+  position: fixed;
+  bottom: 18px;
+  left: 0;
+  width: 100%;
+  text-align: center;
+  font-size: 1rem;
+  color: rgba(255,255,255,0.85);
+  font-weight: 500;
+  z-index: 10;
+  pointer-events: none;
+}
+
+/* 💌 Gizli Popup Video */
+.secret-popup video {
+  width: 100%;
+  max-height: 340px;
+  object-fit: cover;
+  border-radius: 10px;
+}
