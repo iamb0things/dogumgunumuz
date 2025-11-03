@@ -13,23 +13,27 @@ export default function App() {
 
   const audioRef = useRef(null);
 
+  // --- Aşk sözleri karuseli (5s)
   const loveMessages = [
     "Sen gülünce dünya duruyor.",
     "Bir tek sen, hep sen.",
     "Sana her baktığımda yeniden aşık oluyorum.",
     "Kalbim seninle tamamlanıyor.",
-    "İyi ki doğduk, iyi ki hayatımdasın 💕"
+    "İyi ki doğdun, iyi ki hayatımdasın 💕"
   ];
 
   useEffect(() => {
+    // intro 3.5s sonra kaybolur
     const t = setTimeout(() => setShowIntro(false), 3500);
     return () => clearTimeout(t);
   }, []);
 
   useEffect(() => {
+    // audio element
     audioRef.current = document.getElementById("bg-music");
   }, []);
 
+  // karusel interval
   useEffect(() => {
     const interval = setInterval(() => {
       setCurrentMessageIndex((prev) => (prev + 1) % loveMessages.length);
@@ -49,11 +53,13 @@ export default function App() {
         setMusicPlaying(false);
       }
     } catch (e) {
+      // autoplay may be blocked on some devices; user can tap button
       console.warn("Audio play prevented", e);
     }
   };
 
   const openGift = () => {
+    // konfeti
     confetti({
       particleCount: 160,
       spread: 80,
@@ -62,9 +68,11 @@ export default function App() {
     setShowPopup(true);
   };
 
+  // Lightbox
   const openImage = (src) => setZoomedPhoto(src);
   const closeImage = () => setZoomedPhoto(null);
 
+  // heart canvas animation (mobile-friendly)
   useEffect(() => {
     const canvas = document.getElementById("heartCanvas");
     if (!canvas) return;
@@ -77,7 +85,7 @@ export default function App() {
       hearts.push({
         x: Math.random() * W,
         y: H + 20,
-        vy: -(Math.random() * 0.6 + 0.6),
+        vy: - (Math.random() * 0.6 + 0.6),
         size,
         alpha: Math.random() * 0.5 + 0.5,
         tilt: Math.random() * 0.8 - 0.4
@@ -94,6 +102,7 @@ export default function App() {
         ctx.rotate(h.tilt);
         ctx.beginPath();
         ctx.fillStyle = `rgba(255,105,180,${h.alpha})`;
+        // simple heart path using arcs + triangle-ish
         ctx.moveTo(0, -h.size/3);
         ctx.bezierCurveTo(h.size/2, -h.size, h.size*1.2, -h.size/4, 0, h.size);
         ctx.bezierCurveTo(-h.size*1.2, -h.size/4, -h.size/2, -h.size, 0, -h.size/3);
@@ -116,6 +125,7 @@ export default function App() {
 
   return (
     <>
+      {/* Intro overlay */}
       <AnimatePresence>
         {showIntro && (
           <motion.div
@@ -138,6 +148,7 @@ export default function App() {
         )}
       </AnimatePresence>
 
+      {/* Background overlay + video */}
       <div className="background-overlay" />
       <video
         className="background-video"
@@ -149,8 +160,10 @@ export default function App() {
         aria-hidden
       />
 
+      {/* hidden audio */}
       <audio id="bg-music" src="/images/music.mp3" preload="auto" />
 
+      {/* main content */}
       <main className="content z-20">
         <motion.h1
           className="title"
@@ -209,10 +222,16 @@ export default function App() {
         </motion.div>
 
         {/* 💖 Gizli Kalp Butonu */}
-        <button className="heart-secret-btn" onClick={() => setShowSecretPopup(true)}>❤️</button>
+        <button
+          className="heart-secret-btn"
+          onClick={() => setShowSecretPopup(true)}
+          aria-label="Gizli sürpriz"
+        >
+          ❤️
+        </button>
 
         {/* 💬 Aşk Sözleri Karuseli */}
-        <div className="love-carousel">
+        <div className="love-carousel" aria-hidden>
           <motion.p
             key={currentMessageIndex}
             initial={{ opacity: 0, y: 10 }}
@@ -228,7 +247,12 @@ export default function App() {
       {/* 🎁 Popup modal */}
       <AnimatePresence>
         {showPopup && (
-          <motion.div className="modal-root" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          <motion.div
+            className="modal-root"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
             <motion.div
               className="modal-card"
               initial={{ y: 40, scale: 0.98 }}
@@ -243,16 +267,32 @@ export default function App() {
               </p>
               <div className="modal-actions">
                 <button className="button-alt" onClick={() => setShowPopup(false)}>Kapat</button>
+                <button
+                  className="button-primary"
+                  onClick={() => {
+                    setShowPopup(false);
+                    setTimeout(() => {
+                      confetti({ particleCount: 250, spread: 160, origin: { y: 0.6 } });
+                    }, 200);
+                  }}
+                >
+                  Daha Fazla 🎉
+                </button>
               </div>
             </motion.div>
           </motion.div>
         )}
       </AnimatePresence>
 
-      {/* 💌 Gizli Popup */}
+      {/* 💌 Gizli Popup — artık VIDEO değil, küçük MEKTUP */}
       <AnimatePresence>
         {showSecretPopup && (
-          <motion.div className="modal-root" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
+          <motion.div
+            className="modal-root"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+          >
             <motion.div
               className="modal-card secret-popup"
               initial={{ scale: 0.9, opacity: 0 }}
@@ -261,17 +301,31 @@ export default function App() {
               transition={{ duration: 0.4 }}
             >
               <h3 className="modal-title">2 Kasım’da doğan en güzel kalbe sahip kadına 💞</h3>
-              <p className="modal-text">
-                Seninle her gün, en özel doğum günü gibi hissediyorum.  
-                Bu küçük sürpriz, kalbimden sana bir hediye olsun.
-              </p>
-              <video
-                className="secret-video"
-                src="/images/surprise.mp4"
-                controls
-                style={{ borderRadius: "10px", marginTop: "1rem" }}
-              />
-              <button className="button-alt mt-3" onClick={() => setShowSecretPopup(false)}>Kapat</button>
+              <div className="modal-text">
+                <p>Seninle her gün, en özel doğum günü gibi hissediyorum.</p>
+                <p className="mt-3">
+                  Bu küçük sürpriz, kalbimden sana bir mektup — her satırı sevgiyle yazıldı:
+                </p>
+                <div className="letter-box" style={{marginTop: '12px'}}>
+                  <p style={{whiteSpace: 'pre-line', lineHeight: 1.5}}>
+{`Pusulam,
+
+Her sabah uyandığımda seni düşündüğüm için bu hayat daha güzel.
+Gülüşün, duruşun, küçük huyların — hepsi bana ait hissettiriyor.
+Bu yeni yaşında sağlık, mutluluk ve hep bizli daha çok anı diliyorum.
+
+Seni çok seviyorum.
+— Batuhan 💫`}
+                  </p>
+                </div>
+              </div>
+
+              <div className="modal-actions" style={{marginTop: '12px'}}>
+                <button className="button-alt" onClick={() => setShowSecretPopup(false)}>Kapat</button>
+                <button className="button-primary" onClick={() => { setShowSecretPopup(false); confetti({ particleCount: 200, spread: 140, origin: { y: 0.6 } }); }}>
+                  Kalpten 🎉
+                </button>
+              </div>
             </motion.div>
           </motion.div>
         )}
@@ -280,7 +334,13 @@ export default function App() {
       {/* Lightbox */}
       <AnimatePresence>
         {zoomedPhoto && (
-          <motion.div className="lightbox-root" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={closeImage}>
+          <motion.div
+            className="lightbox-root"
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            onClick={closeImage}
+          >
             <motion.img
               src={zoomedPhoto}
               className="lightbox-img"
@@ -293,6 +353,7 @@ export default function App() {
         )}
       </AnimatePresence>
 
+      {/* heart canvas */}
       <canvas id="heartCanvas" className="heart-canvas" />
     </>
   );
